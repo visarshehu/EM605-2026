@@ -1,0 +1,29 @@
+# Snip gateway: the only entry point. Routes by path prefix to the services.
+# The official nginx image fills in the ${...} variables from the environment
+# when the container starts (envsubst on /etc/nginx/templates/*.template).
+
+server {
+    listen 80;
+
+    # Look up service names again every 10 s, so new replicas are found.
+    resolver ${DNS_RESOLVER} valid=10s ipv6=off;
+    set $web       http://${WEB_UPSTREAM};
+    set $links     http://${LINKS_UPSTREAM};
+    set $redirect  http://${REDIRECT_UPSTREAM};
+    set $analytics http://${ANALYTICS_UPSTREAM};
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_connect_timeout 2s;
+
+    location = /healthz { access_log off; return 200 "ok\n"; }
+
+    location /api/links { proxy_pass $links; }
+    location /api/stats { proxy_pass $analytics; }
+    location /r/        { proxy_pass $redirect; }
+
+    # Internal APIs are for service-to-service calls only.
+    location /internal/ { return 404; }
+
+    location /          { proxy_pass $web; }
+}

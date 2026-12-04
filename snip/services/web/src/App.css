@@ -1,0 +1,56 @@
+:root {
+  --fg: #111;
+  --muted: #666;
+  --line: #ddd;
+  --accent: #1f5fbf;
+  --ok: #2e7d32;
+  --down: #c62828;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg);
+  background: #fff;
+}
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+header h1 { margin: 0; font-size: 32px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.error { color: var(--down); }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+
+.create { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+.create input { padding: 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.create .url { flex: 1 1 320px; }
+.create input:not(.url) { width: 170px; }
+.create button { padding: 10px 18px; border: 0; border-radius: 6px; background: var(--fg); color: #fff; font: inherit; cursor: pointer; }
+.create .error { flex-basis: 100%; margin: 0; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: 14px; }
+.links .target { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.links a { color: var(--accent); }
+.actions { white-space: nowrap; text-align: right; }
+button.link { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; padding: 0 4px; }
+button.link.danger { color: var(--down); }
+
+.panel { border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin-top: 28px; }
+.panel h2 { font-size: 18px; margin: 0 0 12px; }
+.panel h3 { font-size: 14px; margin: 16px 0 6px; }
+.panel p { margin: 4px 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.bars { display: flex; gap: 4px; align-items: flex-end; height: 120px; }
+.bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.bar div { width: 100%; background: var(--fg); min-height: 1px; }
+.bar span { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
+.dot.ok { background: var(--ok); }
+.dot.down { background: var(--down); }
+.system td { font-size: 14px; }
+
+@media (max-width: 600px) {
+  .two { grid-template-columns: 1fr; }
+  .links .target { max-width: 120px; }
+}

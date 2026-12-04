@@ -1,0 +1,11 @@
+# Non-secret settings for the backend, read with envFrom
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: todo
+data:
+  DB_HOST: db
+  DB_NAME: todos
+  DB_USER: todo
+  REDIS_HOST: redis

@@ -4,6 +4,7 @@
     python3 tools/loadgen.py                         # 20 s, 10 workers, all links
     python3 tools/loadgen.py --url http://localhost:8080 --seconds 60 --workers 30
     python3 tools/loadgen.py --codes demo,abc123
+    python3 tools/loadgen.py --url http://192.168.49.2 --host s0457.snip.local   # through an Ingress
 
 Needs only the Python standard library. Redirects are not followed: we only
 measure Snip, not the target websites.
@@ -26,9 +27,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 opener = urllib.request.build_opener(NoRedirect)
 
 
+HEADERS = {}
+
+
 def hit(url):
     try:
-        with opener.open(url, timeout=5) as r:
+        with opener.open(urllib.request.Request(url, headers=HEADERS), timeout=5) as r:
             return r.status, r.headers.get("X-Served-By", "?")
     except urllib.error.HTTPError as e:          # 302 lands here because we do not follow it
         return e.code, e.headers.get("X-Served-By", "?")
@@ -41,13 +45,17 @@ def main():
     ap.add_argument("--url", default="http://localhost:8080", help="gateway address")
     ap.add_argument("--seconds", type=int, default=20)
     ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--host", help="Host header to send, for name-based routing (Ingress)")
     ap.add_argument("--codes", help="comma-separated codes; default: every link in the system")
     a = ap.parse_args()
+    if a.host:
+        HEADERS["Host"] = a.host
 
     if a.codes:
         codes = a.codes.split(",")
     else:
-        with urllib.request.urlopen(f"{a.url}/api/links?limit=200", timeout=5) as r:
+        req = urllib.request.Request(f"{a.url}/api/links?limit=200", headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=5) as r:
             codes = [l["code"] for l in json.load(r)]
     if not codes:
         raise SystemExit("No links yet: create a few in the web UI first.")

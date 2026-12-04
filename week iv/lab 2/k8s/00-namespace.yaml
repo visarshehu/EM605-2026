@@ -1,0 +1,5 @@
+# Lab 2: everything for the todo app lives in its own namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: todo
